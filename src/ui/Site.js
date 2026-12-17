@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import emailjs from "emailjs-com";
-import defaults, { merge, slug } from "../content";
+import { merge, slug } from "../content";
 import { API } from "../api";
 import { Cursor, LitText, Preloader, finePointer, reducedMotion, useClock, useReveal } from "./effects";
 import Project from "./Project";
@@ -267,7 +267,7 @@ function Contact({ profile }) {
 /* ---------- page ---------- */
 
 export default function Site() {
-  const [c, setC] = useState(defaults);
+  const [c, setC] = useState(() => merge({}));
   const [project, setProject] = useState(projectId);
   const [ready, setReady] = useState(false);
   const onIntroDone = useCallback(() => setReady(true), []);
@@ -301,7 +301,7 @@ export default function Site() {
     return () => cancelAnimationFrame(id);
   }, [project]);
 
-  useReveal(`${project}|${c.majorProjects.length}|${c === defaults}`);
+  useReveal(`${project}|${c.majorProjects.length}|${c.about.length}`);
 
   return (
     <>
