@@ -3,7 +3,7 @@ import emailjs from "emailjs-com";
 import { merge, slug } from "../content";
 import { API } from "../api";
 import { createPortal } from "react-dom";
-import { Cursor, LitText, Preloader, finePointer, naturalTop, reducedMotion, useClock, useReveal, useStack } from "./effects";
+import { Cursor, LitText, Preloader, Roll, finePointer, naturalTop, reducedMotion, useClock, useMagnetic, useReveal, useStack, useTheme } from "./effects";
 import Project from "./Project";
 import "./site.css";
 
@@ -22,13 +22,19 @@ const Head = ({ no, label, children }) => (
 
 function Nav({ profile }) {
   const initials = profile.name.split(" ").map((w) => w[0]).join("");
+  const [theme, nextTheme] = useTheme();
   return (
     <nav className="nav">
       <a href="#home" className="nav-logo">{initials}<sup>©</sup></a>
       <div className="nav-links">
-        {NAV.map((id) => <a key={id} href={`#${id}`}>{id[0].toUpperCase() + id.slice(1)}</a>)}
+        {NAV.map((id) => <a key={id} href={`#${id}`}><Roll>{id[0].toUpperCase() + id.slice(1)}</Roll></a>)}
       </div>
-      {profile.resume && <a href={profile.resume} download={`${profile.name.replace(/ /g, "_")}_Resume.pdf`} className="nav-cta">Résumé ↓</a>}
+      <div className="nav-right">
+        <button type="button" className="theme-btn" onClick={nextTheme} data-magnetic aria-label={`Color theme: ${theme}. Switch to the next theme`}>
+          <i aria-hidden="true" /><Roll>{theme}</Roll>
+        </button>
+        {profile.resume && <a href={profile.resume} download={`${profile.name.replace(/ /g, "_")}_Resume.pdf`} className="nav-cta" data-magnetic><Roll>Résumé ↓</Roll></a>}
+      </div>
     </nav>
   );
 }
@@ -73,8 +79,8 @@ function Hero({ profile, ready }) {
       <div className="hero-foot">
         <p className="hero-blurb">{profile.blurb}</p>
         <div className="hero-cta">
-          <a href="#projects" className="pill dark">Selected work ↓</a>
-          <a href="#contact" className="pill">Get in touch</a>
+          <a href="#projects" className="pill dark" data-magnetic>Selected work ↓</a>
+          <a href="#contact" className="pill" data-magnetic>Get in touch</a>
         </div>
       </div>
     </header>
@@ -261,7 +267,7 @@ function Contact({ profile }) {
           <input name="name" placeholder="Your name" aria-label="Your name" required />
           <input type="email" name="email" placeholder="Your email" aria-label="Your email" required />
           <textarea name="message" rows={4} placeholder="Tell me about the role or project" aria-label="Your message" required />
-          <button type="submit" className="pill dark">Send message →</button>
+          <button type="submit" className="pill dark" data-magnetic>Send message →</button>
           {status && <small role="status">{status}</small>}
         </form>
       </div>
@@ -328,6 +334,7 @@ export default function Site() {
 
   useReveal(`${project}|${c.majorProjects.length}|${c.about.length}`);
   useStack(project);
+  useMagnetic();
 
   return (
     <>

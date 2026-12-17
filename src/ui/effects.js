@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const finePointer = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -20,6 +21,66 @@ export function useReveal(key) {
     return () => io.disconnect();
   }, [key]);
 }
+
+export const THEMES = ["night", "paper", "forest", "sand"];
+
+// Cycles html[data-theme] (set before first paint by public/index.html). Where supported,
+// the new theme grows as a circle from the click point (View Transitions API).
+export function useTheme() {
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || THEMES[0]);
+  const next = (e) => {
+    const t = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+    const apply = () => {
+      document.documentElement.dataset.theme = t;
+      localStorage.setItem("theme", t);
+      flushSync(() => setTheme(t));
+    };
+    if (!document.startViewTransition || reducedMotion()) return apply();
+    const x = e?.clientX ?? window.innerWidth - 40;
+    const y = e?.clientY ?? 30;
+    const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    document.startViewTransition(apply).ready.then(() =>
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 900, easing: "cubic-bezier(0.16, 1, 0.3, 1)", pseudoElement: "::view-transition-new(root)" }
+      )
+    );
+  };
+  return [theme, next];
+}
+
+// Buttons marked data-magnetic lean toward the pointer while it is over them.
+export function useMagnetic() {
+  useEffect(() => {
+    if (!finePointer() || reducedMotion()) return;
+    let current = null;
+    const reset = () => {
+      if (current) current.style.transform = "";
+      current = null;
+    };
+    const move = (e) => {
+      const el = e.target.closest?.("[data-magnetic]");
+      if (el !== current) reset();
+      if (!el) return;
+      current = el;
+      const r = el.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      el.style.transform = `translate(${dx * 0.3}px, ${dy * 0.4}px)`;
+    };
+    window.addEventListener("pointermove", move);
+    document.addEventListener("pointerleave", reset);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerleave", reset);
+    };
+  }, []);
+}
+
+// Link text that rolls up to a copy of itself on hover (styles: .roll).
+export const Roll = ({ children }) => (
+  <span className="roll"><span data-text={children}>{children}</span></span>
+);
 
 // Page y of an element as laid out, ignoring sticky offsets: the browser's own anchor
 // scrolling uses the pinned position of .stack sections and overshoots.

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#efebe3" />
+    <meta name="theme-color" content="#0d0d0c" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
@@ -28,6 +28,7 @@
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
     <title>Jaskirat Singh | Developer</title>
+      <script>document.documentElement.dataset.theme=["night","paper","forest","sand"].includes(localStorage.getItem("theme"))?localStorage.getItem("theme"):"night"</script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
