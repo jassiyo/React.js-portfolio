@@ -3,11 +3,30 @@ import defaults, { merge, ICONS } from "../content";
 import { API } from "../api";
 import "./admin.css";
 
-const LONG = /^(about|blurb|desc|extra)$/; // keys edited in a textarea
-const FILES = { photo: "image/*", resume: "application/pdf" }; // keys edited by upload
+const LONG = /^(about|blurb|desc|extra|purpose)$/; // keys edited in a textarea
+const FILES = { photo: "image/*", resume: "application/pdf", screenshots: "image/*" }; // keys edited by upload
 const MAX_FILE = 2 * 1024 * 1024;
+const MAX_SIDE = 1600; // screenshots are scaled down to this, then saved as JPEG
 
-const label = (k) => k.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
+// Shrink a screenshot to a small JPEG data URL so many fit in one save.
+const compress = (file) =>
+  new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, MAX_SIDE / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+
+const NAMES = { role: "What I did", desc: "Short description", purpose: "Purpose", screenshots: "Screenshots (upload)" };
+const label = (k) => NAMES[k] || k.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
 
 // Empty copy of a template value, used for "Add" buttons.
 const blank = (v) =>
@@ -24,15 +43,16 @@ function FileField({ name, value, onChange }) {
   const pick = (e) => {
     const f = e.target.files[0];
     if (!f) return;
-    if (f.size > MAX_FILE) return setErr("File must be under 2 MB.");
     setErr("");
+    if (name === "screenshots") return compress(f).then(onChange, () => setErr("Could not read that image."));
+    if (f.size > MAX_FILE) return setErr("File must be under 2 MB.");
     const r = new FileReader();
     r.onload = () => onChange(r.result);
     r.readAsDataURL(f);
   };
   return (
     <div className="fileField">
-      {name === "photo" && value && <img src={value} alt="" />}
+      {FILES[name] === "image/*" && value && <img src={value} alt="" />}
       {name === "resume" && value && <a href={value} target="_blank" rel="noreferrer">Current resume</a>}
       <input type="file" accept={FILES[name]} onChange={pick} />
       {err && <small className="err">{err}</small>}
@@ -42,7 +62,7 @@ function FileField({ name, value, onChange }) {
 
 // Renders an editor for any value: string, boolean, list of strings, list of objects, object.
 function Field({ name, value, tpl, onChange }) {
-  if (FILES[name]) return <FileField name={name} value={value} onChange={onChange} />;
+  if (FILES[name] && typeof value === "string") return <FileField name={name} value={value} onChange={onChange} />;
 
   if (name === "icon")
     return (
