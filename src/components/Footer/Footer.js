@@ -1,32 +1,20 @@
-import React from 'react'
-import {BsInstagram, BsFacebook, BsTwitter} from 'react-icons/bs'
-import "./footer.css"
-const Footer = () => {
-  return (
-    <footer>
-      <a href='#' className='footer-logo'>Jaskirat Singh</a>
+import React from "react";
+import { BsLinkedin, BsGithub } from "react-icons/bs";
 
-      <ul className='permalinks'>
-        <li><a href='#'>Home</a></li>
-        <li><a href='#about'>About</a></li>
-        <li><a href='#expirence'>Exprieance</a></li>
-        <li><a href='#services'>Services</a></li>
-        <li><a href='#portfolio'>Portfolio</a></li>
-        <li><a href='#testimonials'>Testimonials</a></li>
-        <li><a href='#contact'>Contact</a></li>
-      </ul>
+const links = [["#home", "Home"], ["#about", "About"], ["#work", "Experience"], ["#portfolio", "Projects"], ["#expirence", "Skills"], ["#service", "Services"], ["#contact", "Contact"]];
 
-      <div className='footer-socials'>
-        <a href='https://facebook.com'><BsFacebook /></a>
-        <a href='https://instagram.com'><BsInstagram /></a>
-        <a href='https://twitter.com'><BsTwitter /></a>
-      </div>
+const Footer = ({ profile }) => (
+  <footer className="footer">
+    <a href="#home" className="footerLogo gradient">{profile.name}</a>
+    <ul className="permalinks">
+      {links.map(([href, label]) => <li key={href}><a href={href}>{label}</a></li>)}
+    </ul>
+    <div className="socials">
+      {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><BsLinkedin /></a>}
+      {profile.github && <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><BsGithub /></a>}
+    </div>
+    <small>&copy; {new Date().getFullYear()} {profile.name}. All rights reserved.</small>
+  </footer>
+);
 
-      <div className='footer-copyright'>
-        <small>&copy; Jaskirat Singh. All right reserved</small>
-      </div>
-    </footer>
-  )
-}
-
-export default Footer
+export default Footer;

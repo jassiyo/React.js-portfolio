@@ -1,0 +1,104 @@
+.adminLoading { padding: 3rem; text-align: center; color: var(--muted); }
+
+.adminLogin {
+  width: min(380px, 90%);
+  margin: 18vh auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 2rem;
+  border-radius: 1.2rem;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  text-align: center;
+}
+
+.admin input:not([type="checkbox"]):not([type="file"]),
+.admin textarea,
+.admin select,
+.adminLogin input {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--glass-border);
+  background: rgba(6, 9, 20, 0.8);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+.admin input:focus, .admin textarea:focus { outline: none; border-color: var(--cyan); }
+.err { color: #f87171; }
+
+.admin { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.admin aside {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1.5rem 1rem;
+  background: rgba(6, 9, 20, 0.9);
+  border-right: 1px solid var(--glass-border);
+}
+.admin aside h2 { margin-bottom: 1rem; }
+.admin aside button, .admin aside a {
+  text-align: left;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.6rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.admin aside button:hover, .admin aside a:hover { background: var(--glass); color: #fff; }
+.admin aside button.active { background: var(--grad); color: #fff; }
+
+.admin main { padding: 1.5rem 2rem 4rem; max-width: 960px; }
+.admin main > header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  margin-bottom: 1rem;
+  background: var(--bg);
+}
+.admin main > header div { display: flex; align-items: center; gap: 1rem; }
+.admin .btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+.msg { color: var(--muted); font-size: 0.9rem; }
+
+.obj { display: grid; gap: 0.8rem; }
+.fieldRow { display: grid; grid-template-columns: 140px 1fr; gap: 1rem; align-items: start; }
+.fieldRow > span { color: var(--muted); font-size: 0.85rem; padding-top: 0.6rem; }
+
+.list { display: grid; gap: 1rem; }
+.list.compact { gap: 0.4rem; }
+.item { padding: 1rem; border-radius: 0.9rem; background: var(--glass); border: 1px solid var(--glass-border); }
+.item > .itemTools { margin-top: 0.8rem; justify-content: flex-end; }
+.row { display: flex; gap: 0.5rem; align-items: center; }
+.itemTools { display: flex; gap: 0.3rem; }
+.itemTools button, .add {
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--glass-border);
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.itemTools button:disabled { opacity: 0.3; cursor: default; }
+.itemTools .danger:hover { border-color: #f87171; color: #f87171; }
+.add { justify-self: start; color: var(--cyan); }
+
+.fileField { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+.fileField img { width: 120px; height: 150px; border-radius: 0.8rem; }
+
+@media (max-width: 760px) {
+  .admin { grid-template-columns: 1fr; }
+  .admin aside { position: static; height: auto; flex-direction: row; flex-wrap: wrap; }
+  .fieldRow { grid-template-columns: 1fr; gap: 0.3rem; }
+}

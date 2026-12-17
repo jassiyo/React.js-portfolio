@@ -1,0 +1,21 @@
+# Render Blueprint for the portfolio API (server/). Render > New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: portfolio-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        value: https://jassiyo.github.io
+      - key: NODE_VERSION
+        value: "22"
+      - key: ADMIN_PASSWORD
+        sync: false # you type it in the Render dashboard
+      - key: MONGODB_URI
+        sync: false # paste your MongoDB Atlas connection string

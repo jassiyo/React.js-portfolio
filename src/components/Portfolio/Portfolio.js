@@ -1,77 +1,69 @@
-import React from 'react'
-import '../Portfolio/portfolio.css'
-import IMG1 from '../../assets/imdb.png'
-import IMG2 from '../../assets/stopwatch.png'
-import IMG3 from '../../assets/imdb.png'
-import IMG4 from '../../assets/stopwatch.png'
-import IMG5 from '../../assets/imdb.png'
-import IMG6 from '../../assets/stopwatch.png'
+import React from "react";
+import { FiExternalLink, FiGithub } from "react-icons/fi";
+import { tilt } from "../../tilt";
 
-const Portfolio = () => {
-  return (
-    <section id='portfolio'>
-      <h5>Recent Work</h5>
-      <h2>Portfolio</h2>
-      <div className='container portfolioContainer'>
-        <article className='portfolioItems'>
-          <div className='portfolioItemImage'>
-          <img src={IMG1}></img>
+const hostOf = (url) => {
+  try {
+    return new URL(url).hostname.replace("www.", "");
+  } catch {
+    return url;
+  }
+};
+
+const Preview = ({ p }) => (
+  <div className="projectPreview">
+    {p.noEmbed ? (
+      <div className="previewFallback">{hostOf(p.live)}</div>
+    ) : (
+      <iframe src={p.live} title={`${p.title} preview`} loading="lazy" tabIndex={-1} />
+    )}
+  </div>
+);
+
+const Links = ({ p }) => (
+  <div className="cta">
+    {p.live && <a href={p.live} className="btn btn-primary" target="_blank" rel="noreferrer"><FiExternalLink /> Live</a>}
+    {p.repo && <a href={p.repo} className="btn" target="_blank" rel="noreferrer"><FiGithub /> Code</a>}
+  </div>
+);
+
+const Tags = ({ tags }) => <div className="tags">{tags.map((t, i) => <span key={i}>{t}</span>)}</div>;
+
+const Portfolio = ({ major, mini }) => (
+  <section id="portfolio" className="container">
+    <span className="eyebrow">Live &amp; deployed</span>
+    <h2 className="title">Projects</h2>
+
+    <h3 className="subTitle"><span className="gradient">Major</span> Projects</h3>
+    <div className="majorList">
+      {major.map((p, i) => (
+        <article key={i} className={`card majorCard ${i % 2 ? "flip" : ""}`} {...tilt(5)}>
+          <Preview p={p} />
+          <div className="majorBody">
+            <small className="kind">{p.kind}</small>
+            <h3>{p.title}</h3>
+            <p className="projectDesc">{p.desc}</p>
+            <ul className="highlights">{p.highlights.map((h, k) => <li key={k}>{h}</li>)}</ul>
+            <Tags tags={p.tags} />
+            <Links p={p} />
           </div>
-
-          <h3>This is a portfolio item title</h3>
-          <a href='https://github.com/jassiyo'className='btn'>Git HUB</a>
-          <a href='https://jassiyo.github.io/IMDB-Clone/'className='btn btn-primary'>LIVE DEMO</a>
         </article>
-        <article className='portfolioItems'>
-          <div className='portfolioItemImage'>
-          <img src={IMG2}></img>
-          </div>
+      ))}
+    </div>
 
-          <h3>This is a portfolio item title</h3>
-          <a href='https://github.com/jassiyo'className='btn'>Git HUB</a>
-          <a href='https://jassiyo.github.io/Stopwatch/'className='btn btn-primary'>LIVE DEMO</a>
+    <h3 className="subTitle"><span className="gradient">Mini</span> Projects</h3>
+    <div className="threeCol">
+      {mini.map((p, i) => (
+        <article key={i} className="card projectCard" {...tilt(10)}>
+          <Preview p={p} />
+          <h3>{p.title}</h3>
+          <p className="projectDesc">{p.desc}</p>
+          <Tags tags={p.tags} />
+          <Links p={p} />
         </article>
-        <article className='portfolioItems'>
-          <div className='portfolioItemImage'>
-          <img src={IMG3}></img>
+      ))}
+    </div>
+  </section>
+);
 
-          </div>
-          <h3>This is a portfolio item title</h3>
-          <a href='https://github.com/jassiyo'className='btn'>Git HUB</a>
-          <a href='https://jassiyo.github.io/IMDB-Clone/'className='btn btn-primary'>LIVE DEMO</a>
-        </article>
-        <article className='portfolioItems'>
-          <div className='portfolioItemImage'>
-          <img src={IMG4}></img>
-
-          </div>
-          <h3>This is a portfolio item title</h3>
-          <a href='https://github.com/jassiyo'className='btn'>Git HUB</a>
-          <a href='https://jassiyo.github.io/Stopwatch/'className='btn btn-primary'>LIVE DEMO</a>
-        </article>
-        <article className='portfolioItems'>
-          <div className='portfolioItemImage'>
-          <img src={IMG5}></img>
-
-          </div>
-          <h3>This is a portfolio item title</h3>
-          <a href='https://github.com/jassiyo'className='btn'>Git HUB</a>
-          <a href='https://jassiyo.github.io/IMDB-Clone/'className='btn btn-primary'>LIVE DEMO</a>
-        </article>
-        <article className='portfolioItems'>
-          <div className='portfolioItemImage'>
-          <img src={IMG6}></img>
-
-          </div>
-          <h3>This is a portfolio item title</h3>
-          <a href='https://github.com/jassiyo'className='btn'>Git HUB</a>
-          <a href='https://jassiyo.github.io/Stopwatch/'className='btn btn-primary'>LIVE DEMO</a>
-        </article>
-        
-      </div>
-
-    </section>
-  )
-}
-
-export default Portfolio
+export default Portfolio;

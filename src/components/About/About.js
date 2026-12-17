@@ -1,59 +1,31 @@
-import "./about.css";
 import React from "react";
-import ME from "../../assets/about.png";
-import { BsAward } from "react-icons/bs";
+import { BsAward, BsSpeedometer2, BsStar } from "react-icons/bs";
 import { AiOutlineUser } from "react-icons/ai";
+import { HiOutlineBuildingOffice2 } from "react-icons/hi2";
 import { VscFolderOpened } from "react-icons/vsc";
-import { useState } from "react";
+import { tilt } from "../../tilt";
 
-const About = () => {
-  return (
-    <section id="about">
-      <h5>Get To Know</h5>
-      <h1>About Me</h1>
+// Icon names usable from the admin panel.
+const icons = { award: BsAward, building: HiOutlineBuildingOffice2, user: AiOutlineUser, speed: BsSpeedometer2, folder: VscFolderOpened, star: BsStar };
 
-      <div className="container aboutContainer">
-        <div className="aboutMe">
-          <div className="aboutMeImage">
-            <img src={ME} alt="" />
-          </div>
-        </div>
-        <div className="aboutContent">
-          <div className="aboutCards">
-
-            <article className="aboutCard">
-              <BsAward className="aboutIcon" />
-              <h3>Expireance</h3>
-              <small> 12 Months Working </small>
-            </article>
-
-            <article className="aboutCard">
-              <AiOutlineUser className="aboutIcon" />
-              <h3>Clints</h3>
-              <small> 2 Companies </small>
-            </article>
-
-            <article className="aboutCard">
-              <VscFolderOpened className="aboutIcon" />
-              <h3>Projects</h3>
-              <small> 9+ Projects </small>
-            </article>
-            
-          </div>
-          <p>
-          Experienced Web Developer with 12 months crafting dynamic, visually pleasing web applications. Proficient in front-end and back-end
-development. Skilled at turning creative concepts into practical, user-friendly solutions across the development cycle - from design and
-coding to testing and deployment. Strong foundation in web technologies, detail-oriented, and committed to creating seamless
-websites that combine aesthetics with functionality. 
-
-          </p>
-
-          <a href="#contact" className= "btn btn-primary" > Let's Talk</a>
-
-        </div>
-      </div>
-    </section>
-  );
-};
+const About = ({ stats, about }) => (
+  <section id="about" className="container">
+    <span className="eyebrow">Get to know</span>
+    <h2 className="title">About Me</h2>
+    <div className="aboutGrid">
+      {stats.map((s, i) => {
+        const Icon = icons[s.icon] || BsStar;
+        return (
+          <article key={i} className="card statCard" {...tilt()}>
+            <span className="statIcon"><Icon /></span>
+            <h3>{s.value}</h3>
+            <small>{s.title}</small>
+          </article>
+        );
+      })}
+    </div>
+    <p className="aboutText card">{about}</p>
+  </section>
+);
 
 export default About;
