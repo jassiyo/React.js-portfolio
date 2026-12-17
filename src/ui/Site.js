@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import emailjs from "emailjs-com";
 import { merge, slug } from "../content";
 import { API } from "../api";
-import { Cursor, LitText, Preloader, finePointer, reducedMotion, useClock, useReveal } from "./effects";
+import { createPortal } from "react-dom";
+import { Cursor, LitText, Preloader, finePointer, naturalTop, reducedMotion, useClock, useReveal, useStack } from "./effects";
 import Project from "./Project";
 import "./site.css";
 
@@ -172,9 +173,13 @@ function ProjectIndex({ projects }) {
           {p.screenshots[0] && <img className="index-thumb" src={p.screenshots[0]} alt="" loading="lazy" />}
         </a>
       ))}
-      <div ref={box} className={`index-preview ${active >= 0 ? "show" : ""}`} aria-hidden="true">
-        {projects.map((p, i) => p.screenshots[0] && <img key={i} src={p.screenshots[0]} alt="" className={i === active ? "on" : ""} />)}
-      </div>
+      {/* In <body>: a scaled (stacked) section would otherwise trap position: fixed. */}
+      {createPortal(
+        <div ref={box} className={`index-preview ${active >= 0 ? "show" : ""}`} aria-hidden="true">
+          {projects.map((p, i) => p.screenshots[0] && <img key={i} src={p.screenshots[0]} alt="" className={i === active ? "on" : ""} />)}
+        </div>,
+        document.body
+      )}
     </div>
   );
 }
@@ -297,11 +302,32 @@ export default function Site() {
     }
     const hash = window.location.hash;
     const target = (hash === "#projects" && last.current && document.getElementById(`p-${last.current}`)) || document.getElementById(hash.slice(1));
-    const id = requestAnimationFrame(() => target?.scrollIntoView({ block: target.id.startsWith("p-") ? "center" : "start", behavior: "instant" }));
+    const id = requestAnimationFrame(() => {
+      if (!target) return;
+      const center = target.id.startsWith("p-") ? (window.innerHeight - target.offsetHeight) / 2 : 0;
+      window.scrollTo({ top: naturalTop(target) - center, behavior: "instant" });
+    });
     return () => cancelAnimationFrame(id);
   }, [project]);
 
+  // In-page anchor links (#about…) scroll to the section's laid-out position.
+  useEffect(() => {
+    const onClick = (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const href = a.getAttribute("href");
+      const el = !href.startsWith("#/") && document.getElementById(href.slice(1));
+      if (!el) return; // routes and sections not on this page: normal hash navigation
+      e.preventDefault();
+      window.history.pushState(null, "", href);
+      window.scrollTo({ top: naturalTop(el), behavior: reducedMotion() ? "auto" : "smooth" });
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   useReveal(`${project}|${c.majorProjects.length}|${c.about.length}`);
+  useStack(project);
 
   return (
     <>
@@ -314,14 +340,14 @@ export default function Site() {
           <Project projects={c.majorProjects} id={project} />
         </main>
       ) : (
+        // Each .stack pins in place while the next one slides up over it (see useStack).
         <main>
-          <Hero profile={c.profile} ready={ready} />
-          <Marquee items={c.techStrip} />
-          <About about={c.about} stats={c.stats} />
-          <Work experience={c.experience} education={c.education} />
-          <Projects major={c.majorProjects} mini={c.miniProjects} />
-          <Capabilities services={c.services} skills={c.skills} />
-          <Contact profile={c.profile} />
+          <div className="stack"><Hero profile={c.profile} ready={ready} /></div>
+          <div className="stack"><Marquee items={c.techStrip} /><About about={c.about} stats={c.stats} /></div>
+          <div className="stack"><Work experience={c.experience} education={c.education} /></div>
+          <div className="stack"><Projects major={c.majorProjects} mini={c.miniProjects} /></div>
+          <div className="stack dark"><Capabilities services={c.services} skills={c.skills} /></div>
+          <div className="stack"><Contact profile={c.profile} /></div>
         </main>
       )}
       <Footer profile={c.profile} />

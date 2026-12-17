@@ -21,6 +21,64 @@ export function useReveal(key) {
   }, [key]);
 }
 
+// Page y of an element as laid out, ignoring sticky offsets: the browser's own anchor
+// scrolling uses the pinned position of .stack sections and overshoots.
+export function naturalTop(el) {
+  let y = 0;
+  for (let n = el; n && n !== document.body; n = n.offsetParent) {
+    if (n.classList.contains("stack")) {
+      let top = n.parentElement.getBoundingClientRect().top + window.scrollY;
+      for (const s of n.parentElement.children) {
+        if (s === n) break;
+        top += s.offsetHeight;
+      }
+      return y + top;
+    }
+    y += n.offsetTop;
+  }
+  return y;
+}
+
+// Stacked sections: each .stack is sticky, pinned so its bottom meets the viewport bottom
+// (taller sections scroll fully first). As the next one slides over it, --cover goes 0 -> 1,
+// which CSS uses to shrink and dim the covered section.
+export function useStack(key) {
+  useEffect(() => {
+    const stacks = [...document.querySelectorAll(".stack")];
+    if (!stacks.length) return;
+    const covers = [...stacks.slice(1), document.querySelector(".footer")];
+    const pin = () => stacks.forEach((el) => (el.style.top = `${Math.min(0, window.innerHeight - el.offsetHeight)}px`));
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      stacks.forEach((el, i) => {
+        const top = covers[i]?.getBoundingClientRect().top ?? Infinity;
+        const p = Math.min(1, Math.max(0, 1 - top / window.innerHeight));
+        el.style.setProperty("--cover", p.toFixed(3));
+      });
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    const onResize = () => {
+      pin();
+      onScroll();
+    };
+    pin();
+    update();
+    const ro = new ResizeObserver(onResize); // content (API data, images, fonts) changes heights
+    stacks.forEach((el) => ro.observe(el));
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [key]);
+}
+
 // Dot cursor that trails the pointer, grows over links and shows data-cursor labels.
 export function Cursor() {
   const ref = useRef(null);
