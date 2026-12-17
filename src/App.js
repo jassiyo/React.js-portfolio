@@ -8,9 +8,8 @@ import Service from "./components/Services/Service";
 import Portfolio from "./components/Portfolio/Portfolio";
 import Work from "./components/Work/Work";
 import Footer from "./components/Footer/Footer";
-import Scene from "./components/Scene/Scene";
 import Project from "./components/Project/Project";
-import defaults, { merge } from "./content";
+import { merge } from "./content";
 import { API } from "./api";
 
 const Admin = lazy(() => import("./admin/Admin")); // separate chunk; visitors never download it
@@ -19,7 +18,7 @@ const isAdmin = () => window.location.hash.startsWith("#/admin");
 const projectId = () => (window.location.hash.match(/^#\/project\/(.+)/) || [])[1] || null;
 
 function Site() {
-  const [c, setC] = useState(defaults);
+  const [c, setC] = useState(() => merge({}));
   const [project, setProject] = useState(projectId);
 
   // #/project/<slug> opens a project page; any other hash is a section anchor.
@@ -72,7 +71,8 @@ function Site() {
 
   return (
     <>
-      <Scene />
+      {/* Aurora background: drifting color glows over a faint grid (pure CSS, see .backdrop) */}
+      <div className="backdrop" aria-hidden="true"><i /><i /><i /></div>
       <div className="progress" />
       {project ? (
         <main>

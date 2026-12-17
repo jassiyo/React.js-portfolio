@@ -151,6 +151,10 @@ export const ICONS = ["award", "building", "user", "speed", "folder", "star"];
 // path (hashed names change per build), so fall back to the bundled default.
 const asset = (v, fallback) => (/^(data:|https?:)/.test(v || "") ? v : fallback);
 
+// Bundled files (public/shots/…) are stored as relative paths; make them absolute so they
+// load from any page URL (e.g. without the trailing slash). Uploads and links pass through.
+const fileUrl = (s) => (/^(data:|https?:|\/)/.test(s) ? s : `${process.env.PUBLIC_URL}/${s}`);
+
 // Saved content over defaults, so sections added later still render.
 export const merge = (data) => {
   const profile = { ...content.profile, ...data.profile };
@@ -161,7 +165,10 @@ export const merge = (data) => {
   const fill = (key) => {
     const defs = content[key];
     const empty = Object.fromEntries(Object.entries(defs[0]).map(([k, v]) => [k, Array.isArray(v) ? [] : typeof v === "boolean" ? false : ""]));
-    return (data[key] || defs).map((p) => ({ ...empty, ...defs.find((d) => d.title === p.title), ...p }));
+    return (data[key] || defs).map((p) => {
+      const out = { ...empty, ...defs.find((d) => d.title === p.title), ...p };
+      return { ...out, screenshots: out.screenshots.map(fileUrl) };
+    });
   };
   return { ...content, ...data, profile, majorProjects: fill("majorProjects"), miniProjects: fill("miniProjects") };
 };

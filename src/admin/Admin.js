@@ -151,8 +151,8 @@ export default function Admin() {
     if (!token) return;
     fetch(`${API}/api/content`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setData(d ? merge(d) : defaults))
-      .catch(() => setData(defaults));
+      .then((d) => setData(merge(d || {})))
+      .catch(() => setData(merge({})));
   }, [token]);
 
   if (!API) return <p className="adminLoading">No backend configured: set REACT_APP_API_URL and redeploy.</p>;
