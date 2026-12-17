@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import './index.css';
+// Site styles load from ui/Site.js; the admin panel loads its own (index.css).
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 

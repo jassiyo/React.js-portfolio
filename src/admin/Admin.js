@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import defaults, { merge, ICONS } from "../content";
 import { API } from "../api";
+import "../index.css";
 import "./admin.css";
 
 const LONG = /^(about|blurb|desc|extra|purpose)$/; // keys edited in a textarea
